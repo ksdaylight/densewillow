@@ -1,43 +1,50 @@
 {
-  // Use IntelliSense to learn about possible attributes.
-  // Hover to view descriptions of existing attributes.
-  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
   "version": "0.2.0",
   "configurations": [
     {
-        "type": "node",
-        "request": "launch",
-        "name": "frontend",
-        "runtimeExecutable": "pnpm",
-        "runtimeArgs": [
-            "nx",
-            "run",
-            "frontend:serve",
-            "-r",
-            "ts-node/register",
-            "-r",
-            "tsconfig-paths/register"
-        ],
-        // "protocol": "inspector",
-        "outputCapture": "std",
-        "internalConsoleOptions": "openOnSessionStart",
-        "console": "internalConsole",
-        "env": {
-            "TS_NODE_IGNORE": "false",
-            "TS_NODE_PROJECT": "${workspaceFolder}/packages/frontend/tsconfig.json"
-        },
-        "cwd": "${workspaceFolder}/packages/frontend/"
-    },
-     {
-      "name": "nest-api",
+      "name": "Debug SST",
       "type": "node",
       "request": "launch",
-      "runtimeExecutable": "pnpm",
-      // "runtimeArgs": ["run-script", "start:debug"],
-      "runtimeArgs": ["nx", "run", "nest-api:serve", "--inspect"],
+      "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/sst",
+      "runtimeArgs": ["dev", "--increase-timeout"],
       "console": "integratedTerminal",
-      "cwd": "${workspaceRoot}/packages/nest-api",
-      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      // sourceMapRenames helps with the loading spinner when debugging and viewing local variables
+      "sourceMapRenames": false,
+      "env": {
+        "AWS_PROFILE": "flo-ct-flo360"
+      }
+    },
+    {
+      "name": "Debug Tests - Unit",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/sst",
+      "runtimeArgs": ["bind", "yarn", "\"jest\"", "\"--watch\"", "\"--config\"", "\"./jest.unit.config.cjs\"", "\"${input:scopeTestsFileName}\""],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "AWS_PROFILE": "flo-ct-flo360"
+      },
+    },
+    {
+      "name": "Debug Tests - E2E",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/sst",
+      "runtimeArgs": ["bind", "yarn", "\"vitest\"", "\"--config\"", "\"./vitest.e2e.config.ts\"", "\"${input:scopeTestsFileName}\""],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "AWS_PROFILE": "flo-ct-flo360"
+      },
+    },
+  ],
+  "inputs": [
+    {
+      "id": "scopeTestsFileName",
+      "type": "promptString",
+      "description": "Partial file name to scope test debugging to. ex. arena. Leave blank to run all tests.",
     }
   ]
 }
